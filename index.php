@@ -1,14 +1,28 @@
 <?php
 error_reporting(E_ERROR | E_PARSE);
 ini_set('display_errors', 1);
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 date_default_timezone_set("America/Cuiaba");
 
-// Conexão com o banco
-$cx = new mysqli("127.0.0.1", "usernamedb", "passworddb!", "dbname");
-if ($cx->connect_error) {
-    die("Erro na conexão: " . $cx->connect_error);
+if (!extension_loaded('mysqli')) {
+    http_response_code(500);
+    exit('A extensão mysqli do PHP não está habilitada. Habilite-a para acessar a página.');
+}
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+try {
+    $cx = new mysqli(
+        getenv('DB_HOST') ?: '127.0.0.1',
+        getenv('DB_USER') ?: 'root',
+        getenv('DB_PASSWORD') ?: '',
+        getenv('DB_NAME') ?: 'dbname'
+    );
+    $cx->set_charset('utf8mb4');
+} catch (mysqli_sql_exception $e) {
+    error_log('Falha ao conectar ao banco de dados: ' . $e->getMessage());
+    http_response_code(500);
+    exit('Não foi possível conectar ao banco. Confira as variáveis DB_HOST, DB_USER, DB_PASSWORD e DB_NAME e importe create_tables.sql.');
 }
 if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') {
     header("Strict-Transport-Security: max-age=31536000; includeSubDomains; preload");
@@ -151,28 +165,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['barco_id'])) {
 <meta name="author" content="Carlito Veeck Pautz Júnior">
 <meta name="keywords" content="conserto de chuveiro elétrico Brasil, manutenção de ar condicionado Brasil, conserto de máquina de lavar Brasil, conserto de geladeira Brasil, serviços elétricos FarolQR">
 
-<link rel="canonical" href="https://www.127.0.0.1/consertos">
+<link rel="canonical" href="https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/">
 <link rel="icon" href="favico.ico" type="image/x-icon">
 
 <meta property="og:title" content="Conserto de Chuveiro, Ar Condicionado, Geladeira, e Máquina de Lavar | FarolQR">
 <meta property="og:description" content="Serviços elétricos especializados em todo Brasil. Conserto de chuveiro, ar condicionado, geladeira, e máquina de lavar com qualidade e confiança.">
-<meta property="og:image" content="https://127.0.0.1/logoc1.png">
-<meta property="og:url" content="https://www.127.0.0.1">
+<meta property="og:image" content="https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/logoc1.png">
+<meta property="og:url" content="https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/">
 <meta property="og:type" content="product">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="127.0.0.1">
+<meta property="og:site_name" content="FarolQR">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org/",
   "@type": "Service",
   "name": "Conserto de Chuveiro, Ar Condicionado e Máquina de Lavar",
-  "image": "https://127.0.0.1/logoc1.png",
+  "image": "https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/logoc1.png",
   "description": "Serviços elétricos especializados em conserto de chuveiro elétrico, ar condicionado e máquina de lavar em todo o Brasil.",
   "provider": {
     "@type": "Organization",
     "name": "FarolQR",
-    "url": "https://www.127.0.0.1"
+    "url": "https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/"
   },
   "areaServed": {
     "@type": "Country",
@@ -182,7 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['barco_id'])) {
     "@type": "Offer",
     "priceCurrency": "BRL",
     "availability": "https://schema.org/InStock",
-    "url": "https://www.127.0.0.1"
+    "url": "https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/"
   }
 }
 </script>
@@ -209,9 +223,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['barco_id'])) {
 
 
 <!-- Header -->
-<div style="position: fixed; bottom: 20px; right: 20px; z-index: 19990000; width: 180px; background: white; padding: 10px; border-radius: 12px; border: 1px solid #059669; box-shadow: 0 4px 10px rgba(0,0,0,0.15); text-align: center; font-size: 12px;">
+<div style="position: fixed; bottom: 20px; right: 20px; z-index: 19990000; width: 180px; background: #ffffff; padding: 10px; border-radius: 12px; border: 1px solid #047857; box-shadow: 0 4px 10px rgba(0,0,0,0.15); text-align: center; font-size: 12px;">
   <p style="font-weight: bold; color: #1e3a8a; margin: 0 0 5px 0;">Algum outro equipamento?</p>
-  <a href="https://api.whatsapp.com/send?phone=5555996129682" target="_blank" style="color: #059669; font-weight: bold; text-decoration: none; display: block;">
+  <a href="https://api.whatsapp.com/send?phone=5555996129682" target="_blank" style="color: #047857; font-weight: bold; text-decoration: none; display: block;">
     (55) 9 9612-9682
   </a>
 </div>
@@ -226,27 +240,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['barco_id'])) {
 </div>
 <!DOCTYPE html>
 
-<body class="font-sans bg-gray-50 text-gray-800">
+<body>
 
 
  
 <style>
 /* IDENTIDADE VISUAL FAROLQR */
+:root {
+    color-scheme: dark;
+    --page-bg: #08111f;
+    --surface: #111c2f;
+    --surface-input: #07111f;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-placeholder: #94a3b8;
+    --accent: #34d399;
+    --accent-strong: #047857;
+    --accent-hover: #065f46;
+    --border: #475569;
+    --focus: #6ee7b7;
+}
+
 * {
     box-sizing: border-box;
-}
-body{
-    background-image:url('https://127.0.0.1/logoc1.png');
-    background-size:cover;
-    background-position:center;
-    background-repeat:no-repeat;
-    background-attachment:fixed;
 }
 
 body {
     font-family: 'Montserrat', sans-serif;
-    background-color: #09090b;
-    color: #ffffff;
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(16, 185, 129, 0.12), transparent 38%),
+        linear-gradient(145deg, var(--page-bg), #0f172a 58%, #102a2a);
+    background-attachment: fixed;
+    color: var(--text-primary);
     line-height: 1.6;
     margin: 0;
 }
@@ -266,12 +291,12 @@ body {
 .farol-header h1 {
     font-size: 3rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--accent);
     margin-bottom: 10px;
 }
 
 .farol-header p {
-    color: #d4d4d8;
+    color: var(--text-secondary);
     font-size: 1.2rem;
 }
 
@@ -286,9 +311,9 @@ body {
 
 .farol-botoes a {
     display: inline-block;
-    background: #000000;
-    color: #ffffff;
-    border: 2px solid #059669;
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 2px solid var(--accent);
     padding: 12px 25px;
     border-radius: 8px;
     text-decoration: none;
@@ -297,7 +322,7 @@ body {
 }
 
 .farol-botoes a:hover {
-    background: #059669;
+    background: var(--accent-strong);
     color: #ffffff;
     transform: scale(1.03);
 }
@@ -311,8 +336,8 @@ body {
     max-width: 900px;
     margin: 30px auto;
     padding: 25px;
-    background: #18181b;
-    border: 2px solid #059669;
+    background: var(--surface);
+    border: 2px solid var(--accent);
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0,0,0,.6);
 }
@@ -324,7 +349,7 @@ body {
 }
 
 .farol-form label {
-    color: #ffffff;
+    color: var(--text-primary);
     font-weight: 600;
     margin-bottom: 7px;
 }
@@ -333,27 +358,27 @@ body {
 .farol-form select {
     width: 100%;
     padding: 11px;
-    background: #000000;
-    color: #ffffff;
-    border: 2px solid #059669;
+    background: var(--surface-input);
+    color: var(--text-primary);
+    border: 2px solid var(--border);
     border-radius: 6px;
     outline: none;
 }
 
 .farol-form input::placeholder {
-    color: #9ca3af;
+    color: var(--text-placeholder);
 }
 
 .farol-form input:focus,
 .farol-form select:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 8px rgba(5,150,105,.4);
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.3);
 }
 
 .farol-form button {
-    background: #000000;
+    background: var(--accent-strong);
     color: #ffffff;
-    border: 2px solid #059669;
+    border: 2px solid var(--accent);
     padding: 12px 25px;
     border-radius: 6px;
     font-weight: 700;
@@ -362,7 +387,7 @@ body {
 }
 
 .farol-form button:hover {
-    background: #059669;
+    background: var(--accent-hover);
     transform: scale(1.03);
 }
 
@@ -384,9 +409,9 @@ body {
 .product-card {
     flex: 0 0 300px;
     max-width: 300px;
-    background: #18181b !important;
-    color: #ffffff !important;
-    border: 2px solid #059669 !important;
+    background: var(--surface) !important;
+    color: var(--text-primary) !important;
+    border: 2px solid var(--accent) !important;
     border-radius: 12px;
     padding: 16px;
     text-align: left;
@@ -396,18 +421,18 @@ body {
 
 .product-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(5,150,105,.25);
+    box-shadow: 0 12px 28px rgba(52, 211, 153, 0.2);
 }
 
 .product-card h3 {
-    color: #ffffff !important;
+    color: var(--text-primary) !important;
     font-size: 1.2rem;
     font-weight: 700;
 }
 
 .product-card p,
 .product-card label {
-    color: #f4f4f5 !important;
+    color: var(--text-secondary) !important;
 }
 
 .product-card img {
@@ -416,7 +441,7 @@ body {
     max-height: 220px;
     object-fit: cover;
     border-radius: 8px;
-    border: 2px solid #059669;
+    border: 2px solid var(--accent);
     margin-bottom: 12px;
 }
 
@@ -424,9 +449,9 @@ body {
 .search-btn {
     display: inline-block;
     width: 100%;
-    background: #000000 !important;
+    background: var(--accent-strong) !important;
     color: #ffffff !important;
-    border: 2px solid #059669 !important;
+    border: 2px solid var(--accent) !important;
     padding: 10px 18px;
     border-radius: 6px;
     cursor: pointer;
@@ -437,7 +462,7 @@ body {
 }
 
 .search-btn:hover {
-    background: #059669 !important;
+    background: var(--accent-hover) !important;
     transform: scale(1.03);
 }
 
@@ -451,25 +476,65 @@ body {
     display: inline-block;
     margin: 5px;
     padding: 8px 14px;
-    background: #18181b;
-    color: #ffffff;
-    border: 1px solid #059669;
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
     border-radius: 5px;
     text-decoration: none;
 }
 
 .pagination a:hover,
 .pagination a.active {
-    background: #059669;
+    background: var(--accent-strong);
     color: #ffffff;
 }
 
 .pagination select {
-    background: #000000;
-    color: #ffffff;
-    border: 2px solid #059669;
+    background: var(--surface-input);
+    color: var(--text-primary);
+    border: 2px solid var(--border);
     border-radius: 5px;
     padding: 8px;
+}
+
+.brand-banner {
+    background: var(--accent-strong);
+    color: #ffffff;
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+}
+
+.reservation-confirmation {
+    flex: 1 0 100%;
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #ecfdf5;
+    color: #064e3b;
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+}
+
+.whatsapp-continue {
+    display: inline-block;
+    padding: 10px 16px;
+    background: var(--accent-strong);
+    color: #ffffff;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.whatsapp-continue:hover {
+    background: var(--accent-hover);
+    color: #ffffff;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
 }
 .iframe-container{
     width:100vw;
@@ -524,15 +589,15 @@ body {
     <!-- BOTÕES -->
     <div class="farol-botoes">
 
-        <a href="https://127.0.0.1/site/bits.php">
+        <a href="https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/bits.php">
             Contratação
         </a>
 
-        <a href="https://127.0.0.1/trabalhadores/view.php">
+        <a href="https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/trabalhadores/view.php">
             Painel Administrativo
         </a>
 
-        <a href="https://127.0.0.1/trabalhadores/index.php">
+        <a href="https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/trabalhadores/index.php">
             Recrutamento
         </a>
 
@@ -615,7 +680,7 @@ body {
 
 </section>
 
-<section class="bg-emerald-600 text-white text-center p-10">
+<section class="brand-banner">
     <li>“Na FarolQR, clientes demonstram interesse em serviços e profissionais se cadastram para novas oportunidades. Simples, rápido e com muito estilo.”</li>
   </section>
   <!-- Benefícios -->
@@ -647,14 +712,10 @@ $estadosResult = $cx->query("SELECT DISTINCT estado FROM barcos WHERE aprovacao 
 </header>
 
 <?php
-require 'phpmailer/src/Exception.php';
-require 'phpmailer/src/PHPMailer.php';
-require 'phpmailer/src/SMTP.php';
+$reservaConfirmada = null;
+$falhaEmail = false;
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
-
-// Se o cliente enviou telefone, salva e redireciona
+// Se o cliente enviou telefone, salva a solicitação
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['telefone'])) {
     $telefoneCliente = $cx->real_escape_string($_POST['telefone']);
     $barcoId         = isset($_POST['barco_id']) ? (int)$_POST['barco_id'] : 0;
@@ -670,7 +731,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['telefone'])) {
    if ($barcoId > 0) {
     $stmt = $cx->prepare("INSERT INTO reservas_pendentes 
         (barco_id, nome_barco, cidade, estado, preco, telefone, telefone_dono, status, username, checkin, checkout) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, 'pendente', ?, ?, ?)");
+        VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)");
 
     $stmt->bind_param(
         "isssdsssss", 
@@ -687,50 +748,92 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['telefone'])) {
     );
 
     if ($stmt->execute()) {
+        $reservaConfirmada = [
+            'id' => $stmt->insert_id,
+            'nome' => $nomeBarco,
+            'cidade' => $cidade,
+            'estado' => $estado,
+            'checkin' => $checkin,
+            'checkout' => $checkout,
+            'preco' => $preco,
+            'telefone' => $telefoneCliente
+        ];
         $mensagem = "Reserva do barco: $nomeBarco (ID $barcoId) | Cidade: $cidade | Estado: $estado | Checkin: $checkin | Checkout: $checkout | Preço/dia: R$ "
                   . number_format($preco, 2, ',', '.')
                   . " | Telefone cliente: $telefoneCliente | Telefone dono: $telefoneDono | Publicado por: $usernameDono";
-        $mensagemEncoded = urlencode($mensagem);
 
-        // 📧 Envia e-mail com PHPMailer
-        $mail = new PHPMailer(true);
-        try {
-            $mail->isSMTP();
-            $mail->Host       = 'smtp.hostinger.com';
-            $mail->SMTPAuth   = true;
-            $mail->Username   = 'tr1@127.0.0.1';
-            $mail->Password   = 'Meta6595869!';
-            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port       = 587;
+        $mailerFiles = [
+            __DIR__ . '/phpmailer/src/Exception.php',
+            __DIR__ . '/phpmailer/src/PHPMailer.php',
+            __DIR__ . '/phpmailer/src/SMTP.php'
+        ];
+        if (count(array_filter($mailerFiles, 'is_file')) === count($mailerFiles)) {
+            require_once $mailerFiles[0];
+            require_once $mailerFiles[1];
+            require_once $mailerFiles[2];
 
-            $mail->setFrom('tr1@127.0.0.1', "Conserto Eletrico");
-            $mail->addAddress('carlitopautz@live.com', 'Carlito Pautz'); 
-            $mail->addCC('tr1@127.0.0.1');
+            $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+            try {
+                $mail->isSMTP();
+                $mail->Host       = 'smtp.hostinger.com';
+                $mail->SMTPAuth   = true;
+                $mail->Username   = 'tr1@127.0.0.1';
+                $mail->Password   = 'Meta6595869!';
+                $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+                $mail->Port       = 587;
 
-            $mail->isHTML(true);
-            $mail->Subject = "Nova trabalho eletrico - 127.0.0.1 $nomeBarco";
-            $mail->Body    = nl2br($mensagem);
-            $mail->AltBody = $mensagem;
+                $mail->setFrom('tr1@127.0.0.1', "Conserto Eletrico");
+                $mail->addAddress('carlitopautz@live.com', 'Carlito Pautz');
+                $mail->addCC('tr1@127.0.0.1');
 
-            $mail->send();
-        } catch (Exception $e) {
-            echo "<p style='color:red'>Erro ao enviar e-mail: {$mail->ErrorInfo}</p>";
+                $mail->isHTML(true);
+                $mail->Subject = "Nova trabalho eletrico - 127.0.0.1 $nomeBarco";
+                $mail->Body    = nl2br($mensagem);
+                $mail->AltBody = $mensagem;
+
+                $mail->send();
+            } catch (\PHPMailer\PHPMailer\Exception $e) {
+                $falhaEmail = true;
+            }
+        } else {
+            $falhaEmail = true;
         }
 
-        // ✅ Redireciona para WhatsApp do dono
-        echo "<script>window.location.href = 'https://api.whatsapp.com/send?phone={$telefoneDono}&text={$mensagemEncoded}';</script>";
-        exit;
+        $whatsAppUrl = 'https://api.whatsapp.com/send?phone=' . rawurlencode($telefoneDono)
+                     . '&text=' . rawurlencode($mensagem);
     } else {
         echo "<p style='color:red'>Erro ao salvar reserva: " . htmlspecialchars($stmt->error) . "</p>";
     }
-}
 
 }
 
+}
+
+if ($reservaConfirmada !== null):
+?>
+    <section class="reservation-confirmation" role="status">
+        <h2>Solicitação registrada com sucesso!</h2>
+        <p><strong>Número do registro:</strong> #<?= (int)$reservaConfirmada['id'] ?></p>
+        <p><strong>Serviço:</strong> <?= htmlspecialchars($reservaConfirmada['nome'], ENT_QUOTES, 'UTF-8') ?></p>
+        <p><strong>Cidade/estado:</strong> <?= htmlspecialchars($reservaConfirmada['cidade'], ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars($reservaConfirmada['estado'], ENT_QUOTES, 'UTF-8') ?></p>
+        <p><strong>Período:</strong> <?= htmlspecialchars($reservaConfirmada['checkin'], ENT_QUOTES, 'UTF-8') ?> a <?= htmlspecialchars($reservaConfirmada['checkout'], ENT_QUOTES, 'UTF-8') ?></p>
+        <p><strong>Preço por dia:</strong> R$ <?= number_format($reservaConfirmada['preco'], 2, ',', '.') ?></p>
+        <p><strong>Telefone informado:</strong> <?= htmlspecialchars($reservaConfirmada['telefone'], ENT_QUOTES, 'UTF-8') ?></p>
+        <p>O pedido está pendente de confirmação pelo profissional.</p>
+        <?php if ($falhaEmail): ?>
+            <p>O registro foi salvo, mas não foi possível enviar o e-mail de notificação.</p>
+        <?php endif; ?>
+        <a class="whatsapp-continue" href="<?= htmlspecialchars($whatsAppUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
+            Continuar pelo WhatsApp
+        </a>
+    </section>
+<?php endif; ?>
+
+<?php
 // Exibição dos barcos
 if ($result && $result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
-        $imagePath = "https://127.0.0.1/site3/cadastro_produto/" . htmlspecialchars($row["imagem"]);
+        $imagePath = "https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/site3/cadastro_produto/" . htmlspecialchars($row["imagem"]);
         $barcoId   = (int)$row["id"];
         $preco     = (float)$row["preco"];
 
@@ -779,7 +882,7 @@ if ($result && $result->num_rows > 0) {
         echo "<button class='search-btn' onclick='copyLink(" . $barcoId . ")'>Copiar Link</button>
         <script>
           function copyLink(id) {
-            const link = 'https://127.0.0.1/?id=' + id;
+            const link = 'https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/?id=' + id;
             navigator.clipboard.writeText(link).then(() => {
               alert('Link copiado: ' + link);
             }).catch(err => {
@@ -850,7 +953,7 @@ if ($result && $result->num_rows > 0) {
 <div class="iframe-container">
     <iframe
         id="iframeTrabalhadores"
-        src="https://127.0.0.1/trabalhadores/index.php"
+        src="https://shiny-capybara-6rwwwxp7p5jc4pwp-8000.app.github.dev/trabalhadores/index.php"
         scrolling="no">
     </iframe>
 </div>
@@ -973,13 +1076,13 @@ if ($result && $result->num_rows > 0) {
   cursor: pointer;
 }
 </style>
-<footer style="text-align:center; padding:10px; background-color:#f1f1f1;">
+<footer style="text-align:center; padding:10px; background-color:#111c2f; color:#f8fafc; border-top:1px solid #475569;">
     <p>
         Desenvolvido por
         <a href="https://www.hostinger.com/br?REFERRALCODE=OFECARLITXGU"
            target="_blank"
            rel="noopener noreferrer"
-           style="text-decoration:none; color:#000;">
+           style="text-decoration:none; color:#6ee7b7;">
             Carlito Veeck Pautz Júnior
         </a>
     </p>
