@@ -15,16 +15,16 @@ RewriteRule ^sitemap-([0-9]+)\.xml$ sitemap.php?page=$1 [L,QSA]
 RewriteRule ^sitemap\.xml$ sitemap-index.php [L]
 
 # 4. Rota completa: /estado/cidade/ID/slug (ou sem slug no final)
-RewriteRule ^eletricos/([^/]+)/([^/]+)/([0-9]+)(?:/[^/]+)?/?$ eletricos/index.php?estado=$1&cidade=$2&id=$3 [L,QSA]
+RewriteRule ^/([^/]+)/([^/]+)/([0-9]+)(?:/[^/]+)?/?$ /index.php?estado=$1&cidade=$2&id=$3 [L,QSA]
 
 # 5. Rota por estado e cidade: /estado/cidade
-RewriteRule ^eletricos/([^/]+)/([^/]+)/?$ eletricos/index.php?estado=$1&cidade=$2 [L,QSA]
+RewriteRule ^/([^/]+)/([^/]+)/?$ /index.php?estado=$1&cidade=$2 [L,QSA]
 
 # 6. Rota apenas com ID numerico: /192032
-RewriteRule ^eletricos/([0-9]+)/?$ eletricos/index.php?id=$1 [L,QSA]
+RewriteRule ^/([0-9]+)/?$ /index.php?id=$1 [L,QSA]
 
 # 7. Rota apenas com nome/slug: /musico-ao-vivo-para-aniversarios
-RewriteRule ^eletricos/([a-zA-Z0-9-]+)/?$ eletricos/index.php?slug=$1 [L,QSA]
+RewriteRule ^/([a-zA-Z0-9-]+)/?$ /index.php?slug=$1 [L,QSA]
 
 # 8. Rotas de barcos
 RewriteRule ^barcos/([^/]+)/([^/]+)/([0-9]+)(?:/[^/]+)?/?$ barco.php?estado=$1&cidade=$2&id=$3 [L,QSA]
