@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS reservas_pendentes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==========================================
--- REGISTRO DE EXEMPLO
+-- REGISTRO DE EXEMPLO (seguro para reexecução)
 -- ==========================================
 INSERT INTO barcos (
     nome,
@@ -86,7 +86,8 @@ INSERT INTO barcos (
     username,
     telefone_dono,
     aprovacao
-) VALUES (
+)
+SELECT
     'Conserto de Chuveiro Elétrico',
     120.00,
     'Primavera do Leste',
@@ -95,13 +96,40 @@ INSERT INTO barcos (
     'carlito_tec',
     '5555996129682',
     1
+FROM DUAL
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM barcos
+    WHERE nome = 'Conserto de Chuveiro Elétrico'
+      AND cidade = 'Primavera do Leste'
+      AND estado = 'MT'
+      AND username = 'carlito_tec'
 );
 
-SET @ultimo_id = LAST_INSERT_ID();
+SET @exemplo_barco_id := (
+    SELECT id
+    FROM barcos
+    WHERE nome = 'Conserto de Chuveiro Elétrico'
+      AND cidade = 'Primavera do Leste'
+      AND estado = 'MT'
+      AND username = 'carlito_tec'
+    ORDER BY id
+    LIMIT 1
+);
 
 INSERT INTO imagens_barco (barco_id, imagem)
-VALUES (@ultimo_id, 'exemplo_chuveiro.jpg');
+SELECT @exemplo_barco_id, 'exemplo_chuveiro.jpg'
+FROM DUAL
+WHERE @exemplo_barco_id IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1
+      FROM imagens_barco
+      WHERE barco_id = @exemplo_barco_id
+        AND imagem = 'exemplo_chuveiro.jpg'
+  );
 
 INSERT INTO demonstracao_interesse (barco_id, quantidade)
-VALUES (@ultimo_id, 3)
-ON DUPLICATE KEY UPDATE quantidade = VALUES(quantidade);
+SELECT @exemplo_barco_id, 3
+FROM DUAL
+WHERE @exemplo_barco_id IS NOT NULL
+ON DUPLICATE KEY UPDATE quantidade = GREATEST(quantidade, VALUES(quantidade));
