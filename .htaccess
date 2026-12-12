@@ -1,9 +1,10 @@
 RewriteEngine On
 RewriteBase /
 
-# 1. Forcar HTTPS
+# 1. Forcar HTTPS (evita loop com proxy/CDN)
 RewriteCond %{HTTPS} off
-RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
 
 # 2. Nao reescrever arquivos ou pastas reais
 RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -14,17 +15,17 @@ RewriteRule ^ - [L]
 RewriteRule ^sitemap-([0-9]+)\.xml$ sitemap.php?page=$1 [L,QSA]
 RewriteRule ^sitemap\.xml$ sitemap-index.php [L]
 
-# 4. Rota completa: /estado/cidade/ID/slug (ou sem slug no final)
-RewriteRule ^/([^/]+)/([^/]+)/([0-9]+)(?:/[^/]+)?/?$ /index.php?estado=$1&cidade=$2&id=$3 [L,QSA]
-
-# 5. Rota por estado e cidade: /estado/cidade
-RewriteRule ^/([^/]+)/([^/]+)/?$ /index.php?estado=$1&cidade=$2 [L,QSA]
-
-# 6. Rota apenas com ID numerico: /192032
-RewriteRule ^/([0-9]+)/?$ /index.php?id=$1 [L,QSA]
-
-# 7. Rota apenas com nome/slug: /musico-ao-vivo-para-aniversarios
-RewriteRule ^/([a-zA-Z0-9-]+)/?$ /index.php?slug=$1 [L,QSA]
-
-# 8. Rotas de barcos
+# 4. Rotas de barcos
 RewriteRule ^barcos/([^/]+)/([^/]+)/([0-9]+)(?:/[^/]+)?/?$ barco.php?estado=$1&cidade=$2&id=$3 [L,QSA]
+
+# 5. Rota completa: /estado/cidade/ID/slug (ou sem slug no final)
+RewriteRule ^([^/]+)/([^/]+)/([0-9]+)(?:/[^/]+)?/?$ index.php?estado=$1&cidade=$2&id=$3 [L,QSA]
+
+# 6. Rota por estado e cidade: /estado/cidade
+RewriteRule ^([^/]+)/([^/]+)/?$ index.php?estado=$1&cidade=$2 [L,QSA]
+
+# 7. Rota apenas com ID numerico: /192032
+RewriteRule ^([0-9]+)/?$ index.php?id=$1 [L,QSA]
+
+# 8. Rota apenas com nome/slug (deixe por ultimo e so se for usar $_GET['slug'] no PHP)
+RewriteRule ^([a-zA-Z0-9-]+)/?$ index.php?slug=$1 [L,QSA]
