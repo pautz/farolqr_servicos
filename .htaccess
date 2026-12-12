@@ -1,0 +1,30 @@
+RewriteEngine On
+RewriteBase /
+
+# 1. Forcar HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 2. Nao reescrever arquivos ou pastas reais
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# 3. Sitemaps
+RewriteRule ^sitemap-([0-9]+)\.xml$ sitemap.php?page=$1 [L,QSA]
+RewriteRule ^sitemap\.xml$ sitemap-index.php [L]
+
+# 4. Rota completa: /eletricos/estado/cidade/ID/slug (ou sem slug no final)
+RewriteRule ^eletricos/([^/]+)/([^/]+)/([0-9]+)(?:/[^/]+)?/?$ eletricos/index.php?estado=$1&cidade=$2&id=$3 [L,QSA]
+
+# 5. Rota por estado e cidade: /eletricos/estado/cidade
+RewriteRule ^eletricos/([^/]+)/([^/]+)/?$ eletricos/index.php?estado=$1&cidade=$2 [L,QSA]
+
+# 6. Rota apenas com ID numerico: /eletricos/192032
+RewriteRule ^eletricos/([0-9]+)/?$ eletricos/index.php?id=$1 [L,QSA]
+
+# 7. Rota apenas com nome/slug: /eletricos/musico-ao-vivo-para-aniversarios
+RewriteRule ^eletricos/([a-zA-Z0-9-]+)/?$ eletricos/index.php?slug=$1 [L,QSA]
+
+# 8. Rotas de barcos
+RewriteRule ^barcos/([^/]+)/([^/]+)/([0-9]+)(?:/[^/]+)?/?$ barco.php?estado=$1&cidade=$2&id=$3 [L,QSA]
