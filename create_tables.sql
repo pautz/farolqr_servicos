@@ -63,19 +63,23 @@ CREATE TABLE IF NOT EXISTS reservas_pendentes (
     preco DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     telefone VARCHAR(30) NOT NULL,
     telefone_dono VARCHAR(30) NULL,
-    status VARCHAR(30) NOT NULL DEFAULT 'pendente',
+    status INT UNSIGNED NOT NULL DEFAULT 1,
     username VARCHAR(100) NULL,
     checkin VARCHAR(30) NULL,
     checkout VARCHAR(30) NULL,
-    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status_usuario VARCHAR(100) NULL,
+    status_data VARCHAR(100) NULL,
+    uid_confirmacao VARCHAR(100) NULL,
+    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_pendente_barco (barco_id),
+    INDEX idx_data_pedido (data_pedido),
     CONSTRAINT fk_pendente_barco
         FOREIGN KEY (barco_id) REFERENCES barcos(id)
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==========================================
--- REGISTRO DE EXEMPLO (seguro para reexecução)
+-- REGISTRO DE EXEMPLO
 -- ==========================================
 INSERT INTO barcos (
     nome,
@@ -86,8 +90,7 @@ INSERT INTO barcos (
     username,
     telefone_dono,
     aprovacao
-)
-SELECT
+) VALUES (
     'Conserto de Chuveiro Elétrico',
     120.00,
     'Primavera do Leste',
@@ -96,40 +99,40 @@ SELECT
     'carlito_tec',
     '5555996129682',
     1
-FROM DUAL
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM barcos
-    WHERE nome = 'Conserto de Chuveiro Elétrico'
-      AND cidade = 'Primavera do Leste'
-      AND estado = 'MT'
-      AND username = 'carlito_tec'
 );
 
-SET @exemplo_barco_id := (
-    SELECT id
-    FROM barcos
-    WHERE nome = 'Conserto de Chuveiro Elétrico'
-      AND cidade = 'Primavera do Leste'
-      AND estado = 'MT'
-      AND username = 'carlito_tec'
-    ORDER BY id
-    LIMIT 1
-);
+SET @ultimo_id = LAST_INSERT_ID();
 
 INSERT INTO imagens_barco (barco_id, imagem)
-SELECT @exemplo_barco_id, 'exemplo_chuveiro.jpg'
-FROM DUAL
-WHERE @exemplo_barco_id IS NOT NULL
-  AND NOT EXISTS (
-      SELECT 1
-      FROM imagens_barco
-      WHERE barco_id = @exemplo_barco_id
-        AND imagem = 'exemplo_chuveiro.jpg'
-  );
+VALUES (@ultimo_id, 'exemplo_chuveiro.jpg');
 
 INSERT INTO demonstracao_interesse (barco_id, quantidade)
-SELECT @exemplo_barco_id, 3
-FROM DUAL
-WHERE @exemplo_barco_id IS NOT NULL
-ON DUPLICATE KEY UPDATE quantidade = GREATEST(quantidade, VALUES(quantidade));
+VALUES (@ultimo_id, 3)
+ON DUPLICATE KEY UPDATE quantidade = VALUES(quantidade);
+
+-- Solicitação fictícia para demonstrar o painel bits.php
+INSERT INTO reservas_pendentes (
+    barco_id,
+    nome_barco,
+    cidade,
+    estado,
+    preco,
+    telefone,
+    telefone_dono,
+    status,
+    username,
+    checkin,
+    checkout
+) VALUES (
+    @ultimo_id,
+    'Conserto de Chuveiro Elétrico',
+    'Primavera do Leste',
+    'MT',
+    120.00,
+    '00000000000',
+    '5555996129682',
+    1,
+    'carlito_tec',
+    DATE_FORMAT(DATE_ADD(CURRENT_DATE, INTERVAL 1 DAY), '%Y-%m-%d'),
+    DATE_FORMAT(DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY), '%Y-%m-%d')
+);
